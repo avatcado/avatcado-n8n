@@ -1,0 +1,163 @@
+{
+  "name": "Review a mixed VAT batch",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "00000000-0000-4000-8000-000000000011",
+      "name": "Run example"
+    },
+    {
+      "parameters": {
+        "resource": "vat",
+        "operation": "validateBatch",
+        "vatNumbers": "DE111111111\nDE000000000\nDE999999999\nDE111111111",
+        "options": {}
+      },
+      "type": "@avatcado/n8n-nodes-avatcado.avatcado",
+      "typeVersion": 1,
+      "position": [
+        260,
+        0
+      ],
+      "id": "00000000-0000-4000-8000-000000000012",
+      "name": "Validate batch"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "data.results",
+        "options": {
+          "destinationFieldName": "check"
+        }
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        520,
+        0
+      ],
+      "id": "00000000-0000-4000-8000-000000000013",
+      "name": "Split results"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "leftValue": "={{ $json.check.outcome }}",
+              "rightValue": "valid",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        760,
+        0
+      ],
+      "id": "00000000-0000-4000-8000-000000000014",
+      "name": "Registered"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        -100
+      ],
+      "id": "00000000-0000-4000-8000-000000000015",
+      "name": "Continue"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        100
+      ],
+      "id": "00000000-0000-4000-8000-000000000016",
+      "name": "Inspect result"
+    }
+  ],
+  "connections": {
+    "Run example": {
+      "main": [
+        [
+          {
+            "node": "Validate batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate batch": {
+      "main": [
+        [
+          {
+            "node": "Split results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split results": {
+      "main": [
+        [
+          {
+            "node": "Registered",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registered": {
+      "main": [
+        [
+          {
+            "node": "Continue",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Inspect result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "name": "Verify incoming Avatcado events",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "avatcado-events",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "00000000-0000-4000-8000-000000000021",
+      "name": "Receive original bytes",
+      "webhookId": "61111111-1111-4111-8111-111111111111"
+    },
+    {
+      "parameters": {
+        "resource": "event",
+        "operation": "verify",
+        "binaryPropertyName": "data"
+      },
+      "type": "@avatcado/n8n-nodes-avatcado.avatcado",
+      "typeVersion": 1,
+      "position": [
+        260,
+        0
+      ],
+      "id": "00000000-0000-4000-8000-000000000022",
+      "name": "Verify signature",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "leftValue": "={{ $json.event ? \"accepted\" : \"rejected\" }}",
+              "rightValue": "accepted",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        540,
+        0
+      ],
+      "id": "00000000-0000-4000-8000-000000000023",
+      "name": "Verified event"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"received\":true}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        800,
+        -100
+      ],
+      "id": "00000000-0000-4000-8000-000000000024",
+      "name": "Acknowledge verified event"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"received\":false}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        800,
+        100
+      ],
+      "id": "00000000-0000-4000-8000-000000000025",
+      "name": "Reject invalid signature"
+    }
+  ],
+  "connections": {
+    "Receive original bytes": {
+      "main": [
+        [
+          {
+            "node": "Verify signature",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify signature": {
+      "main": [
+        [
+          {
+            "node": "Verified event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verified event": {
+      "main": [
+        [
+          {
+            "node": "Acknowledge verified event",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject invalid signature",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false
+  }
+}
