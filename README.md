@@ -8,7 +8,17 @@
 
 Use [Avatcado](https://www.avatcado.com) to check a VAT, GST or EORI number, look up VAT rates, queue a batch or verify signed events in n8n. Route a registration failure, a malformed number and an unavailable registry to different steps in your workflow.
 
-This is a **source candidate for self-hosted n8n**. The npm package is unpublished and the node has yet to be submitted for n8n review. There is no verified n8n Cloud listing.
+## Install on self-hosted n8n
+
+As the n8n user, install the pinned community package in the profile's nodes directory. This procedure applies to self-hosted deployments. It does not imply a verified n8n Cloud listing.
+
+```sh
+mkdir -p "$HOME/.n8n/nodes"
+npm install --prefix "$HOME/.n8n/nodes" --ignore-scripts --legacy-peer-deps \
+  --no-audit --no-fund --save-exact @avatcado/n8n-nodes-avatcado@0.1.0
+```
+
+Restart n8n and search for **Avatcado**. With queue mode, install the same version on every worker.
 
 ## Install from source
 
@@ -17,15 +27,15 @@ Use Node.js 24 and npm with a clean checkout. The package uses n8n's own credent
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund
 npm run check
-npm run verify:package -- --out ./candidate
+npm run verify:package -- --out ./verified-package
 ```
 
-The last command expects a new directory and prints the SHA-256 digest of the installed and tested archive. Run the following as the n8n user on a disposable self-hosted instance, with the candidate directory available at the same path.
+The last command expects a new directory and prints the SHA-256 digest of the installed and tested archive. Run the following as the n8n user on a disposable self-hosted instance, with the verified package directory available at the same path.
 
 ```sh
 mkdir -p "$HOME/.n8n/nodes"
 npm install --prefix "$HOME/.n8n/nodes" --offline --ignore-scripts \
-  --legacy-peer-deps --no-audit --no-fund "$PWD"/candidate/*.tgz
+  --legacy-peer-deps --no-audit --no-fund "$PWD"/verified-package/*.tgz
 ```
 
 Restart n8n and search for **Avatcado**. For a different user folder, install in that profile's `.n8n/nodes` directory. For queue deployments install the same archive on each worker. See [n8n's manual installation guide](https://docs.n8n.io/integrations/community-nodes/installation-and-management/manual-installation/). A community node runs with the host's privileges. Review code and verify the digest before installing.

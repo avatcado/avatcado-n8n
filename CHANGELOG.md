@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.0
+
 - Added the Avatcado community node with all 14 API operations and local signature verification.
 - Added separate credentials for API access and signed callbacks.
 - Added linked results, explicit validation outcomes and safe delivery summaries.
