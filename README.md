@@ -1,5 +1,7 @@
 # Avatcado for n8n
 
+<img src="https://www.avatcado.com/logo-512.png" width="64" height="64" alt="" />
+
 [![CI](https://github.com/avatcado/avatcado-n8n/actions/workflows/ci.yml/badge.svg)](https://github.com/avatcado/avatcado-n8n/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-MIT-3a754d)](LICENSE)
 [![Host](https://img.shields.io/badge/tested%20host-n8n%202.50.16-e46255)](scripts/runtime/package.json)
