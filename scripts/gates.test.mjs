@@ -1,10 +1,20 @@
 import test from 'node:test';
+import ts from 'typescript';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { assertArchive, assertRun, assertScan, assertWorkflow } from './gates.mjs';
 
 const read = (file) => JSON.parse(readFileSync(file, 'utf8'));
 const manifest = read('package.json');
+
+test('the native type checker and n8n lint rules load compatible TypeScript entry points', () => {
+	assert.equal(typeof ts.createProgram, 'function');
+	assert.equal(typeof ts.TypeFlags?.String, 'number');
+	const native = read('node_modules/@typescript/native/package.json');
+	assert.equal(native.name, 'typescript');
+	assert.equal(manifest.devDependencies['@typescript/native'], 'npm:typescript@' + native.version);
+	assert.equal(manifest.scripts.typecheck, 'node node_modules/@typescript/native/bin/tsc --noEmit');
+});
 
 test('the self-hosted guide installs the locally verified archive', () => {
 	const guide = readFileSync('README.md', 'utf8').replace(/\\\n[ \t]*/g, ' ');
