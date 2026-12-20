@@ -8,29 +8,19 @@
 
 Use [Avatcado](https://www.avatcado.com) to check a VAT, GST or EORI number, look up VAT rates, queue a batch or verify signed events in n8n. Route a registration failure, a malformed number and an unavailable registry to different steps in your workflow.
 
-## Install on self-hosted n8n
+## Install from source on self-hosted n8n
 
-As the n8n user, install the pinned community package in the profile's nodes directory. This procedure applies to self-hosted deployments. It does not imply a verified n8n Cloud listing.
+Build `@avatcado/n8n-nodes-avatcado` from a reviewed checkout. This procedure uses a local archive and requires no npm release of the connector. It does not imply a verified n8n Cloud listing.
 
-```sh
-mkdir -p "$HOME/.n8n/nodes"
-npm install --prefix "$HOME/.n8n/nodes" --ignore-scripts --legacy-peer-deps \
-  --no-audit --no-fund --save-exact @avatcado/n8n-nodes-avatcado@0.1.0
-```
-
-Restart n8n and search for **Avatcado**. With queue mode, install the same version on every worker.
-
-## Install from source
-
-Use Node.js 24 and npm with a clean checkout. The package uses n8n's own credential store, HTTP helpers, item pairing and cancellation. The host supplies `n8n-workflow`. There are no additional runtime dependencies.
+Use Node.js 24 and npm in a clean checkout. The host supplies `n8n-workflow`. There are no additional runtime dependencies.
 
 ```sh
-npm ci --ignore-scripts --no-audit --no-fund
-npm run check
+npm ci --ignore-scripts --no-audit --no-fund &&
+npm run typecheck && npm run lint && npm run build && npm test &&
 npm run verify:package -- --out ./verified-package
 ```
 
-The last command expects a new directory and prints the SHA-256 digest of the installed and tested archive. Run the following as the n8n user on a disposable self-hosted instance, with the verified package directory available at the same path.
+The last command creates a new directory and prints the SHA-256 digest of the installed and tested archive. Stop if any check fails. Confirm the directory contains only that archive and its digest matches the printed value. On a disposable self-hosted instance, run the following as the n8n user from the directory containing `verified-package`.
 
 ```sh
 mkdir -p "$HOME/.n8n/nodes"
@@ -63,6 +53,8 @@ Test credentials return [synthetic results](https://docs.avatcado.com/test-mode)
 | Webhook Event | Verify | Verify original bytes locally using a separate signing credential |
 
 The node processes input items in order. It emits one linked item per input. Use **Split Out** on `data.results` for a validation batch, `data` for a country list or `data.deliveries` for a delivery page. For the next page, set **Cursor** to `data.nextCursor` while `data.has_more` is true. Keep the same status filter and page size.
+
+**Webhook → Delete** removes the account's receiver and secret even with a test key. On confirmation, the item has `deleted: true` and `data.deleted: true`, including when no receiver was configured. Delivery history remains available.
 
 ### Branch on the result
 

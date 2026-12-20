@@ -61,6 +61,13 @@ for (const item of fixture.cases) {
 		const output = rows[0].json;
 		assert.equal(output.statusCode, item.response.status);
 		const { data, meta, error } = item.response.body;
+		if (item.operation === 'deleteWebhookConfig' && item.response.status === 200) {
+			assert.equal(output.outcome, 'success');
+			assert.equal(output.deleted, true);
+			assert.equal(output.data.deleted, true);
+		} else {
+			assert.ok(!Object.hasOwn(output, 'deleted'));
+		}
 		if (error) {
 			assert.equal(output.code, error.code);
 			if (item.response.status === 503) assert.equal(output.outcome, 'unavailable');

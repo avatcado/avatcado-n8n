@@ -177,6 +177,28 @@ test('account-wide mutations reject multiple items before changing the receiver'
 	}
 });
 
+test('a failed or ambiguous webhook deletion never confirms success', async () => {
+	const options = parameters(sample('hooks-delete'));
+	const response = reply('hooks-delete');
+	const { meta } = response.body;
+	for (const result of [
+		{ ...response, body: { deleted: true, data: {}, meta } },
+		{ ...response, body: { data: { deleted: false }, meta } },
+		{ ...response, body: { data: { deleted: 'true' }, meta } },
+		{ ...response, body: { data: { deleted: true }, meta: {} } },
+		{ ...response, body: { ...response.body, error: { code: 'invalid_request' } } },
+		{ ...response, statusCode: 202 },
+		{ ...response, statusCode: 403 },
+	]) {
+		const request = async () => result;
+		await assert.rejects(execute(context(options, request)));
+		const [row] = await execute(context(options, request, { continueOnFail: () => true }));
+		assert.equal(row.json.outcome, 'error');
+		assert.ok(!Object.hasOwn(row.json, 'deleted'));
+		assert.ok(!Object.hasOwn(row.json, 'data'));
+	}
+});
+
 test('errors contain neither raw transport messages nor customer data', async () => {
 	const options = parameters(sample('valid'));
 	for (const handler of [

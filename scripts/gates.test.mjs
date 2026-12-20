@@ -6,6 +6,17 @@ import { assertArchive, assertRun, assertScan, assertWorkflow } from './gates.mj
 const read = (file) => JSON.parse(readFileSync(file, 'utf8'));
 const manifest = read('package.json');
 
+test('the self-hosted guide installs the locally verified archive', () => {
+	const guide = readFileSync('README.md', 'utf8').replace(/\\\n[ \t]*/g, ' ');
+	assert.ok(guide.includes(manifest.name));
+	const build = guide.indexOf('npm run verify:package -- --out ./verified-package');
+	const install = guide.match(/^npm install .+$/m);
+	assert.ok(build >= 0 && install && install.index > build);
+	assert.match(install[0], /--offline\b/);
+	assert.match(install[0], /--ignore-scripts\b/);
+	assert.match(install[0], /\/verified-package\/\*\.tgz$/);
+});
+
 test('packaging rejects an unexpected file or another package', () => {
 	const summary = {
 		name: manifest.name,

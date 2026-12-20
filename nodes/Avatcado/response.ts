@@ -328,7 +328,7 @@ function success(action: string, value: unknown, meta: IDataObject, request: IHt
 			};
 		case 'webhook.delete':
 			requireShape(v.deleted === true);
-			return { outcome: 'success', data: { deleted: true } };
+			return { outcome: 'success', deleted: true, data: { deleted: true } };
 		case 'delivery.get':
 			requireShape(id(v.id).toLowerCase() === request.url.split('/').at(-1)?.toLowerCase());
 			return { outcome: 'success', data: delivery(v) };
