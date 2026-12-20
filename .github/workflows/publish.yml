@@ -1,0 +1,120 @@
+name: Stage n8n on npm
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Approved main commit
+        required: true
+        type: string
+      pr:
+        description: Merged pull request number
+        required: true
+        type: string
+      run:
+        description: Verified CI run ID
+        required: true
+        type: string
+      artifact:
+        description: Candidate artifact ID
+        required: true
+        type: string
+      version:
+        description: Approved stable version
+        required: true
+        type: string
+      digest:
+        description: SHA-256 of the approved npm tarball
+        required: true
+        type: string
+
+permissions: {}
+concurrency:
+  group: npm-publisher
+  cancel-in-progress: false
+
+env:
+  RELEASE_INPUTS: ${{ toJSON(inputs) }}
+  RELEASE_ENABLED: ${{ vars.RELEASE_ENABLED }}
+  RELEASE_ACTOR_ID: ${{ vars.RELEASE_ACTOR_ID }}
+  RELEASE_APPROVER_ID: ${{ vars.RELEASE_APPROVER_ID }}
+
+jobs:
+  verify:
+    if: github.repository == 'avatcado/avatcado-n8n' && github.repository_id == '1503270474' && github.repository_owner_id == '295582348' && github.ref == 'refs/heads/main' && github.ref_protected && github.run_attempt == 1 && vars.RELEASE_ENABLED == 'true' && github.actor_id == '371108637' && github.actor_id == vars.RELEASE_ACTOR_ID && vars.RELEASE_APPROVER_ID == '371061741'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+      statuses: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /CHANGELOG.md
+            /.github/release/
+            /.github/workflows/publish.yml
+            /.github/workflows/test-publisher.yml
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24.24.0
+          package-manager-cache: false
+      - run: node --test .github/release/policy-checks.mjs
+      - name: Require the current approved merge tree, candidate and release grant
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/release/npm.mjs authorize
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.run }}
+          artifact-ids: ${{ inputs.artifact }}
+          path: ${{ runner.temp }}/npm-release
+          merge-multiple: true
+          digest-mismatch: error
+      - name: Check the package contents and require an unclaimed name
+        run: node .github/release/npm.mjs inspect
+
+  publish:
+    needs: verify
+    environment: npm
+    if: github.repository == 'avatcado/avatcado-n8n' && github.repository_id == '1503270474' && github.repository_owner_id == '295582348' && github.ref == 'refs/heads/main' && github.ref_protected && github.run_attempt == 1 && vars.RELEASE_ENABLED == 'true' && github.actor_id == '371108637' && github.actor_id == vars.RELEASE_ACTOR_ID && vars.RELEASE_APPROVER_ID == '371061741'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+      statuses: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /.github/release/npm.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24.24.0
+          package-manager-cache: false
+      - name: Require the current approved merge tree, candidate and release grant
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/release/npm.mjs authorize
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.run }}
+          artifact-ids: ${{ inputs.artifact }}
+          path: ${{ runner.temp }}/npm-release
+          merge-multiple: true
+          digest-mismatch: error
+      - name: Stage once with provenance for owner review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NPM_STAGE_TOKEN: ${{ secrets.NPM_STAGE_TOKEN }}
+        run: node .github/release/npm.mjs stage
