@@ -1,0 +1,108 @@
+{
+  "name": "Inspect the last webhook delivery",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "00000000-0000-4000-8000-000000000017",
+      "name": "Run example"
+    },
+    {
+      "parameters": {
+        "resource": "delivery",
+        "operation": "getAll",
+        "options": {
+          "limit": 1,
+          "status": "success"
+        }
+      },
+      "type": "@avatcado/n8n-nodes-avatcado.avatcado",
+      "typeVersion": 1,
+      "position": [
+        260,
+        0
+      ],
+      "id": "00000000-0000-4000-8000-000000000018",
+      "name": "Get delivery attempts"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "data.deliveries",
+        "options": {
+          "destinationFieldName": "delivery"
+        }
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        520,
+        0
+      ],
+      "id": "00000000-0000-4000-8000-000000000019",
+      "name": "Split deliveries"
+    },
+    {
+      "parameters": {
+        "resource": "delivery",
+        "operation": "get",
+        "deliveryId": "={{ $json.delivery.id }}",
+        "options": {}
+      },
+      "type": "@avatcado/n8n-nodes-avatcado.avatcado",
+      "typeVersion": 1,
+      "position": [
+        780,
+        0
+      ],
+      "id": "00000000-0000-4000-8000-000000000020",
+      "name": "Read delivery summary"
+    }
+  ],
+  "connections": {
+    "Run example": {
+      "main": [
+        [
+          {
+            "node": "Get delivery attempts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get delivery attempts": {
+      "main": [
+        [
+          {
+            "node": "Split deliveries",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split deliveries": {
+      "main": [
+        [
+          {
+            "node": "Read delivery summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false
+  }
+}

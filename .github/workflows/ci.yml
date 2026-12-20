@@ -1,0 +1,56 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Node ${{ matrix.node }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [24, 26]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run typecheck && npm run lint && npm run build && npm test
+      - name: Scan and test the npm tarball
+        run: npm run verify:package -- --out "$RUNNER_TEMP/dist"
+      - name: Install the pinned n8n test host
+        run: npm run install:host
+      - name: Execute the installed connector in a disposable local n8n profile
+        run: npm run verify:host -- --package "$RUNNER_TEMP"/dist/*.tgz
+      - name: Identify the verified npm distribution
+        if: matrix.node == 24
+        id: npm
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=("$RUNNER_TEMP"/dist/*.tgz)
+          [[ ${#files[@]} == 1 && -f "${files[0]}" && ! -L "${files[0]}" ]]
+          file="${files[0]}"
+          name=$(basename "$file")
+          [[ "$name" =~ ^[a-z0-9.-]+$ ]]
+          echo "file=$name" >> "$GITHUB_OUTPUT"
+          echo "digest=$(sha256sum "$file" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: matrix.node == 24
+        with:
+          name: candidate-${{ github.sha }}-${{ steps.npm.outputs.digest }}-${{ steps.npm.outputs.file }}
+          path: ${{ runner.temp }}/dist/${{ steps.npm.outputs.file }}
+          if-no-files-found: error
+          retention-days: 7

@@ -1,0 +1,72 @@
+{
+	"name": "@avatcado/n8n-nodes-avatcado",
+	"version": "0.1.0",
+	"description": "Validate VAT, GST and EORI numbers, look up tax rates and process signed Avatcado webhooks in n8n",
+	"license": "MIT",
+	"homepage": "https://github.com/avatcado/avatcado-n8n#readme",
+	"keywords": [
+		"n8n-community-node-package",
+		"avatcado",
+		"vat",
+		"gst",
+		"eori",
+		"tax",
+		"webhooks"
+	],
+	"author": {
+		"name": "Remco de Jongh",
+		"email": "hello@avatcado.com",
+		"url": "https://www.avatcado.com"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/avatcado/avatcado-n8n.git"
+	},
+	"scripts": {
+		"build": "n8n-node build",
+		"dev": "n8n-node dev",
+		"lint": "n8n-node lint",
+		"lint:fix": "n8n-node lint --fix",
+		"format": "prettier --write credentials nodes tests/*.mjs scripts/*.mjs scripts/*.cjs",
+		"typecheck": "tsc --noEmit",
+		"test": "node --test tests/*.test.mjs scripts/gates.test.mjs",
+		"verify:package": "node scripts/verify-package.mjs",
+		"install:host": "node scripts/install-host.mjs",
+		"verify:host": "node scripts/verify-host.mjs",
+		"check": "npm run typecheck && npm run lint && npm run build && npm test && npm run verify:package",
+		"prepublishOnly": "npm run check"
+	},
+	"files": [
+		"dist"
+	],
+	"n8n": {
+		"n8nNodesApiVersion": 1,
+		"strict": true,
+		"credentials": [
+			"dist/credentials/AvatcadoApi.credentials.js",
+			"dist/credentials/AvatcadoWebhookApi.credentials.js"
+		],
+		"nodes": [
+			"dist/nodes/Avatcado/Avatcado.node.js"
+		]
+	},
+	"devDependencies": {
+		"@n8n/node-cli": "1.6.5",
+		"@n8n/scan-community-package": "1.7.2",
+		"@types/node": "24.10.1",
+		"eslint": "9.39.4",
+		"n8n-workflow": "2.50.13",
+		"prettier": "3.8.3",
+		"typescript": "5.9.3"
+	},
+	"peerDependencies": {
+		"n8n-workflow": "*"
+	},
+	"bugs": {
+		"url": "https://github.com/avatcado/avatcado-n8n/issues"
+	},
+	"publishConfig": {
+		"access": "public",
+		"provenance": true
+	}
+}
