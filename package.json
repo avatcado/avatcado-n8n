@@ -51,12 +51,12 @@
 		]
 	},
 	"devDependencies": {
-		"@n8n/node-cli": "1.7.4",
-		"@n8n/scan-community-package": "1.8.1",
+		"@n8n/node-cli": "1.8.1",
+		"@n8n/scan-community-package": "1.9.0",
 		"@types/node": "26.6.12",
 		"@typescript/native": "npm:typescript@7.0.2",
 		"eslint": "10.17.0",
-		"n8n-workflow": "3.6.2",
+		"n8n-workflow": "3.7.3",
 		"prettier": "3.10.3",
 		"typescript": "npm:@typescript/typescript6@6.0.2"
 	},
